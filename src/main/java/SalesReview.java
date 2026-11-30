@@ -1,81 +1,98 @@
 import java.util.List;
 import java.util.Locale;
 
+/** Calcula y muestra el resumen de ventas aplicando las reglas de descuento. */
 public class SalesReview {
 
-    public static class Sale {
-        public String n;
-        public double p;
-        public int q;
+    private static final int BULK_DISCOUNT_MIN_UNITS = 10;
+    private static final double BULK_DISCOUNT_FACTOR = 0.90;
+    private static final double VIP_DISCOUNT_FACTOR = 0.95;
 
-        public Sale(String a, double b, int c) {
-            n = a;
-            p = b;
-            q = c;
+    /**
+     * Una línea de venta.
+     *
+     * @param name nombre del producto
+     * @param price precio unitario
+     * @param quantity unidades vendidas
+     */
+    public record Sale(String name, double price, int quantity) {
+
+        /**
+         * Calcula el total de la línea.
+         *
+         * @return precio unitario multiplicado por la cantidad
+         */
+        public double lineTotal() {
+            return price * quantity;
         }
     }
 
-    public double calc(List<Sale> l, boolean v) {
-        double t = 0;
-        int n = 0;
-
-        for (Sale s : l) {
-            t += s.p * s.q;
-            n += s.q;
-        }
-
-        if (n >= 10) {
-            t = t * 0.90;
-        }
-
-        if (v) {
-            t = t * 0.95;
-        }
-
-        return t;
+    /**
+     * Calcula el total final aplicando el descuento por volumen y el de cliente VIP.
+     *
+     * @param sales líneas de venta
+     * @param isVip si el cliente es VIP
+     * @return total con descuentos
+     */
+    public double calculateTotal(List<Sale> sales, boolean isVip) {
+        return applyDiscounts(calculateSubtotal(sales), countUnits(sales), isVip);
     }
 
-    public void show(List<Sale> l, boolean v) {
-        double t = 0;
-        int n = 0;
+    /**
+     * Imprime el detalle de ventas, el subtotal y el total final.
+     *
+     * @param sales líneas de venta
+     * @param isVip si el cliente es VIP
+     */
+    public void printReport(List<Sale> sales, boolean isVip) {
+        sales.forEach(sale -> System.out.println(sale.name() + ": " + sale.lineTotal()));
 
-        // Iterate through sales
-        for (Sale s : l) {
-            t += s.p * s.q;
-            n += s.q;
-            System.out.println(
-                s.n + ": " + (s.p * s.q)
-            );
-        }
+        double subtotal = calculateSubtotal(sales);
+        double total = applyDiscounts(subtotal, countUnits(sales), isVip);
 
-        double x = t;
-
-        // Apply discounts
-        if (n >= 10) {
-            x = x * 0.90;
-        }
-
-        if (v) {
-            x = x * 0.95;
-        }
-
-        System.out.printf(
-            Locale.US, "Subtotal: %.2f%n", t
-        );
-
-        System.out.printf(
-            Locale.US, "Total: %.2f%n", x
-        );
+        System.out.printf(Locale.US, "Subtotal: %.2f%n", subtotal);
+        System.out.printf(Locale.US, "Total: %.2f%n", total);
     }
 
+    private double calculateSubtotal(List<Sale> sales) {
+        double subtotal = 0;
+        for (Sale sale : sales) {
+            subtotal += sale.lineTotal();
+        }
+        return subtotal;
+    }
+
+    private int countUnits(List<Sale> sales) {
+        int units = 0;
+        for (Sale sale : sales) {
+            units += sale.quantity();
+        }
+        return units;
+    }
+
+    private double applyDiscounts(double subtotal, int totalUnits, boolean isVip) {
+        double amount = subtotal;
+        if (totalUnits >= BULK_DISCOUNT_MIN_UNITS) {
+            amount = amount * BULK_DISCOUNT_FACTOR;
+        }
+        if (isVip) {
+            amount = amount * VIP_DISCOUNT_FACTOR;
+        }
+        return amount;
+    }
+
+    /**
+     * Ejecuta un ejemplo del reporte.
+     *
+     * @param args no se utilizan
+     */
     public static void main(String[] args) {
-        SalesReview r = new SalesReview();
+        SalesReview review = new SalesReview();
 
-        List<Sale> l = List.of(
-            new Sale("Mouse", 20, 3),
-            new Sale("Keyboard", 50, 7)
-        );
+        List<Sale> sales = List.of(
+                new Sale("Mouse", 20, 3),
+                new Sale("Keyboard", 50, 7));
 
-        r.show(l, true);
+        review.printReport(sales, true);
     }
 }
