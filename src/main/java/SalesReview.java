@@ -89,9 +89,7 @@ public class SalesReview {
     public static void main(String[] args) {
         SalesReview review = new SalesReview();
 
-        List<Sale> sales = List.of(
-                new Sale("Mouse", 20, 3),
-                new Sale("Keyboard", 50, 7));
+        List<Sale> sales = List.of(new Sale("Mouse", 20, 3), new Sale("Keyboard", 50, 7));
 
         review.printReport(sales, true);
     }

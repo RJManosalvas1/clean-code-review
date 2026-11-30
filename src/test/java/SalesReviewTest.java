@@ -29,9 +29,10 @@ class SalesReviewTest {
 
     @Test
     void clienteVipAplicaCincoPorcientoAdicionalSobreElImporteDescontado() {
-        var sales = List.of(
-                new SalesReview.Sale("Mouse", 20, 3),
-                new SalesReview.Sale("Keyboard", 50, 7));
+        var sales =
+                List.of(
+                        new SalesReview.Sale("Mouse", 20, 3),
+                        new SalesReview.Sale("Keyboard", 50, 7));
         assertEquals(350.55, review.calculateTotal(sales, true), 0.0001);
     }
 
@@ -56,9 +57,14 @@ class SalesReviewTest {
         } finally {
             System.setOut(original);
         }
-        String expected = String.join(System.lineSeparator(),
-                "Mouse: 60.0", "Keyboard: 350.0", "Subtotal: 410.00", "Total: 350.55")
-                + System.lineSeparator();
+        String expected =
+                String.join(
+                                System.lineSeparator(),
+                                "Mouse: 60.0",
+                                "Keyboard: 350.0",
+                                "Subtotal: 410.00",
+                                "Total: 350.55")
+                        + System.lineSeparator();
         assertEquals(expected, captured.toString());
     }
 }
